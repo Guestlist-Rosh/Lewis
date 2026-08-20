@@ -1,0 +1,147 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-paper text-ink font-body antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display uppercase;
+  }
+  ::selection {
+    @apply bg-brass/30 text-ink;
+  }
+}
+
+@layer utilities {
+  /* subtle film-grain noise, used over dark hero/bento surfaces for tactile depth */
+  .bg-noise {
+    position: relative;
+  }
+  .bg-noise::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* glass surface: use with a dark ancestor background */
+  .glass {
+    @apply backdrop-blur-xl bg-white/[0.04] border border-white/10;
+  }
+
+  /* duotone photo treatment - grayscale image tinted with the brand accent */
+  .photo-duo {
+    position: relative;
+    overflow: hidden;
+    background: #0A0B0F;
+  }
+  .photo-duo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.1) brightness(0.92);
+    transition: transform 0.7s cubic-bezier(0.16, 0.8, 0.3, 1);
+  }
+  .photo-duo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(150deg, rgba(72, 89, 158, 0.55), rgba(10, 11, 15, 0.35));
+    mix-blend-mode: color;
+    pointer-events: none;
+  }
+  .photo-duo:hover img {
+    transform: scale(1.05);
+  }
+
+  /* pulse-line divider — signature element, a quiet heart-rate trace between sections */
+  .pulse-line-bg {
+    fill: none;
+    stroke: rgba(10, 11, 15, 0.12);
+    stroke-width: 1.5;
+  }
+  .pulse-line-bg.on-dark {
+    stroke: rgba(255, 255, 255, 0.1);
+  }
+  .pulse-line-fg {
+    fill: none;
+    stroke: #48599e;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 70 1600;
+    stroke-dashoffset: 1670;
+    animation: pulse-run 4.6s linear infinite;
+    filter: drop-shadow(0 0 5px rgba(72, 89, 158, 0.45));
+  }
+  .pulse-line-fg.on-dark {
+    stroke: #c6a15b;
+    filter: drop-shadow(0 0 5px rgba(198, 161, 91, 0.5));
+  }
+  @keyframes pulse-run {
+    from { stroke-dashoffset: 1670; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* marquee ticker */
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker-scroll 34s linear infinite;
+  }
+  @keyframes ticker-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* angled clip shapes used across brand mark + buttons for the diagonal-cut motif */
+  .clip-corner {
+    clip-path: polygon(0 0, 100% 0, 100% 76%, 76% 100%, 0 100%);
+  }
+  .clip-btn {
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  }
+  .clip-photo {
+    clip-path: polygon(13% 0, 100% 0, 100% 100%, 0 100%, 0 15%);
+  }
+  .clip-photo-sm {
+    clip-path: polygon(0 0, 100% 0, 100% 89%, 89% 100%, 0 100%);
+  }
+
+  /* ambient mouse-follow glow, position set via inline CSS vars --x/--y */
+  .ambient-glow::before {
+    content: "";
+    position: absolute;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    width: 560px;
+    height: 560px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(198, 161, 91, 0.14), transparent 65%);
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .input {
+    @apply border border-black/10 bg-white px-3.5 py-3 text-[14.5px] font-body w-full;
+  }
+  .input:focus {
+    @apply outline-none border-steel;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
